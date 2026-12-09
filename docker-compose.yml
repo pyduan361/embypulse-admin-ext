@@ -1,0 +1,20 @@
+name: embypulse-ext
+
+services:
+  emby-pulse:
+    build: .
+    image: emby-pulse-ext:latest
+    container_name: emby-pulse
+    restart: unless-stopped
+    # 与官方一致：host 网络，10307 后台 / 10308 求片门户
+    network_mode: host
+    volumes:
+      - ./config:/app/config
+      # Emby 数据目录。EmbyPulse 自己的表（users_meta 等）也写在这个库里，
+      # 所以不能是只读，必须是 rw，否则建号会失败。
+      - ${EMBY_DATA_DIR}:/emby-data:rw
+    environment:
+      - TZ=Asia/Shanghai
+      - DB_PATH=/emby-data/playback_reporting.db
+      - EMBY_HOST=${EMBY_HOST:-http://127.0.0.1:8096}
+      - EMBY_API_KEY=${EMBY_API_KEY:-}
